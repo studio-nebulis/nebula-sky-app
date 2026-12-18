@@ -2,7 +2,7 @@
 // Page d'accueil : réseau d'abord, pour qu'une nouvelle version s'affiche dès son arrivée.
 // Le reste : réponse immédiate depuis le cache, mise à jour en arrière-plan.
 // Changer CACHE à chaque publication : l'ancien cache (vieux fichiers compris) est effacé.
-const CACHE = 'nebulasky-20261129T0317';
+const CACHE = 'nebulasky-20261218T0643';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -17,6 +17,8 @@ self.addEventListener('fetch', (e) => {
   if (req.headers.has('range')) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const cached = await cache.match(req);
+    // Sol de la Lune et modèles du rover : gros fichiers qui ne changent qu'avec une publication. Déjà en cache, on ne les recharge pas.
+    if (cached && new URL(req.url).pathname.includes('/rover/')) return cached;
     const fresh = fetch(req).then((res) => {
       if (res.status === 200) cache.put(req, res.clone()).catch(() => {});
       return res;
